@@ -3,6 +3,7 @@ import { getDb, getClient, toObjectId, isValidObjectId } from '../db/mongo.js';
 import { withId, withIds } from '../db/serialize.js';
 import { SETTINGS_ID } from '../db/seed.js';
 import { computeInvoiceLines, buildInvoiceDoc, invoiceCounterField, ensureCustomer, round2 } from '../services/invoiceCalc.js';
+import { keepDocumentCopy } from '../services/documentCopy.js';
 
 const router = Router();
 
@@ -121,6 +122,7 @@ router.post('/', async (req, res) => {
       responseOrder = withId({ _id: result.insertedId, ...orderDoc });
     });
 
+    await keepDocumentCopy(db, 'order', responseOrder);
     res.status(201).json(responseOrder);
   } catch (err) {
     const status = err.status || 500;
@@ -277,6 +279,7 @@ router.post('/:id/complete', async (req, res) => {
       responseInvoice = withId({ _id: invoiceResult.insertedId, ...invoiceDoc });
     });
 
+    await keepDocumentCopy(db, 'invoice', responseInvoice);
     res.status(201).json(responseInvoice);
   } catch (err) {
     const status = err.status || 500;

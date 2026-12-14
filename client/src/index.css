@@ -217,6 +217,21 @@ tr:hover td { background: #faf6ea; }
 .invoice-signature .stamp-space { height: 80px; }
 .invoice-signature .sign-line { border-top: 1px solid var(--ink); padding-top: 5px; font-weight: 600; }
 .software-provider { text-align: right; font-family: 'Roboto', system-ui, sans-serif; font-weight: 600; }
+
+.assistant { max-width: 860px; }
+.lang-switch { display: flex; gap: 8px; }
+.assistant-log { min-height: 320px; max-height: 70vh; overflow-y: auto; }
+.assistant-bubble { margin: 10px 0; max-width: 100%; }
+.assistant-bubble span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.assistant-bubble p { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f6f1e4; }
+.assistant-bubble.user { margin-left: auto; max-width: 85%; }
+.assistant-bubble.user p { background: #efe6cc; }
+.assistant-list { margin-top: 8px; }
+.assistant-list-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.assistant-table-wrap { max-height: 280px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.assistant-table-wrap table { font-size: 13px; }
+.assistant-bar { display: flex; gap: 10px; }
+.assistant-bar input { flex: 1; }
 .print-actions { max-width: 800px; margin: 0 auto 14px; display: flex; gap: 10px; justify-content: flex-end; }
 
 @media print {
@@ -226,4 +241,18 @@ tr:hover td { background: #faf6ea; }
   .invoice-logo svg { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .main { padding: 0; }
   .sidebar { display: none; }
+}
+
+/* Invoices list: tick several to download or delete them together */
+.select-cell { width: 36px; text-align: center; }
+.select-cell input { width: 18px; height: 18px; margin: 0; cursor: pointer; }
+.selected-row td { background: #fff8e6; }
+.bulk-actions { align-items: center; padding: 10px 12px; border-radius: 8px; background: #fff8e6; border: 1px solid #f0d58a; }
+
+/* Download selected: each invoice on its own page */
+.invoice-batch-page + .invoice-batch-page { margin-top: 24px; }
+@media print {
+  .invoice-batch-page { break-after: page; page-break-after: always; }
+  .invoice-batch-page:last-child { break-after: auto; page-break-after: auto; }
+  .invoice-batch-page + .invoice-batch-page { margin-top: 0; }
 }

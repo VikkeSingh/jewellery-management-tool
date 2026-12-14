@@ -3,6 +3,7 @@ import { getDb, getClient, toObjectId, isValidObjectId } from '../db/mongo.js';
 import { withId, withIds } from '../db/serialize.js';
 import { SETTINGS_ID } from '../db/seed.js';
 import { computeInvoiceLines, buildInvoiceDoc, invoiceCounterField, ensureCustomer, round2 } from '../services/invoiceCalc.js';
+import { keepDocumentCopy } from '../services/documentCopy.js';
 
 const router = Router();
 
@@ -81,6 +82,7 @@ router.post('/', async (req, res) => {
       responseInvoice = withId({ _id: invoiceResult.insertedId, ...invoiceDoc });
     });
 
+    await keepDocumentCopy(db, 'invoice', responseInvoice);
     res.status(201).json(responseInvoice);
   } catch (err) {
     const status = err.status || 500;
@@ -136,6 +138,59 @@ router.post('/:id/cancel', async (req, res) => {
       await db.collection('invoices').updateOne({ _id: toObjectId(req.params.id) }, { $set: { status: 'cancelled' } }, { session });
     });
     res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  } finally {
+    await session.endSession();
+  }
+});
+
+/**
+ * Delete several invoices at once. body: { ids: [...] }.
+ * Pieces on an invoice that was not already cancelled go back to stock (as Cancel does). An order whose final
+ * invoice is deleted loses its link to it. Each deleted invoice is first copied to `deleted_invoices` (with
+ * deleted_at), so a mistake can be undone from the database; the invoice counter is not rolled back.
+ */
+router.post('/delete', async (req, res) => {
+  const ids = Array.isArray((req.body || {}).ids) ? [...new Set(req.body.ids)] : [];
+  if (ids.length === 0) return res.status(400).json({ error: 'Choose at least one invoice to delete' });
+  if (ids.length > 500) return res.status(400).json({ error: 'Delete at most 500 invoices at a time' });
+  if (!ids.every(isValidObjectId)) return res.status(400).json({ error: 'Invalid invoice id' });
+
+  const db = await getDb();
+  const objectIds = ids.map(toObjectId);
+  const invoices = await db.collection('invoices').find({ _id: { $in: objectIds } }).toArray();
+  if (invoices.length === 0) return res.status(404).json({ error: 'Invoices not found' });
+
+  const client = await getClient();
+  const session = client.startSession();
+  try {
+    await session.withTransaction(async () => {
+      const deletedAt = new Date().toISOString();
+      await db.collection('deleted_invoices').insertMany(
+        invoices.map((inv) => ({ ...inv, deleted_at: deletedAt })),
+        { session }
+      );
+      const pieceIds = invoices
+        .filter((inv) => inv.status !== 'cancelled')
+        .flatMap((inv) => inv.items || [])
+        .filter((it) => it.piece_id && isValidObjectId(it.piece_id))
+        .map((it) => toObjectId(it.piece_id));
+      if (pieceIds.length > 0) {
+        await db.collection('pieces').updateMany(
+          { _id: { $in: pieceIds } },
+          { $set: { status: 'in_stock', sold_at: null } },
+          { session }
+        );
+      }
+      await db.collection('orders').updateMany(
+        { final_invoice_id: { $in: invoices.map((inv) => String(inv._id)) } },
+        { $set: { final_invoice_id: null, final_invoice_number: null } },
+        { session }
+      );
+      await db.collection('invoices').deleteMany({ _id: { $in: invoices.map((inv) => inv._id) } }, { session });
+    });
+    res.json({ ok: true, deleted: invoices.length });
   } catch (err) {
     res.status(500).json({ error: err.message });
   } finally {

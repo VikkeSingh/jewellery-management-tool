@@ -1,0 +1,15 @@
+[Unit]
+Description=Jewellery shop MCP
+After=network.target jewellery.service
+
+[Service]
+User=jewelleryapp
+Group=jewelleryapp
+WorkingDirectory=/opt/jewellery
+ExecStart=/usr/bin/node mcp/server.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

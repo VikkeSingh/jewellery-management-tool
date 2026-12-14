@@ -52,6 +52,7 @@ export const api = {
     get: (id) => request(`/invoices/${id}`),
     create: (body) => request('/invoices', { method: 'POST', body: JSON.stringify(body) }),
     cancel: (id) => request(`/invoices/${id}/cancel`, { method: 'POST' }),
+    deleteMany: (ids) => request('/invoices/delete', { method: 'POST', body: JSON.stringify({ ids }) }),
     recordPayment: (id, amount) => request(`/invoices/${id}/payment`, { method: 'POST', body: JSON.stringify({ amount }) }),
   },
   orders: {
@@ -61,5 +62,11 @@ export const api = {
     cancel: (id) => request(`/orders/${id}/cancel`, { method: 'POST' }),
     complete: (id, body) => request(`/orders/${id}/complete`, { method: 'POST', body: JSON.stringify(body) }),
     recordPayment: (id, amount, paymentMode) => request(`/orders/${id}/payment`, { method: 'POST', body: JSON.stringify({ amount, payment_mode: paymentMode }) }),
+  },
+  assistant: {
+    talk: (message, language) => request('/assistant', { method: 'POST', body: JSON.stringify({ message, language }) }),
+    history: (before) => request(`/assistant/history${before ? `?before=${encodeURIComponent(before)}` : ''}`),
+    importMessages: (messages) => request('/assistant/import', { method: 'POST', body: JSON.stringify({ messages }) }),
+    clear: () => request('/assistant/history', { method: 'DELETE' }),
   },
 };

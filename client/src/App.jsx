@@ -5,12 +5,14 @@ import ArticleDetail from './pages/ArticleDetail.jsx';
 import NewSale from './pages/NewSale.jsx';
 import Invoices from './pages/Invoices.jsx';
 import InvoiceView from './pages/InvoiceView.jsx';
+import InvoicesPrint from './pages/InvoicesPrint.jsx';
 import Orders from './pages/Orders.jsx';
 import NewOrder from './pages/NewOrder.jsx';
 import OrderReceiptView from './pages/OrderReceiptView.jsx';
 import CompleteOrder from './pages/CompleteOrder.jsx';
 import Customers from './pages/Customers.jsx';
 import Settings from './pages/Settings.jsx';
+import Assistant from './pages/Assistant.jsx';
 import Login from './pages/Login.jsx';
 import { useAuth } from './auth/AuthContext.jsx';
 
@@ -22,6 +24,7 @@ const links = [
   { to: '/orders', label: 'Orders' },
   { to: '/customers', label: 'Customers' },
   { to: '/settings', label: 'Settings' },
+  { to: '/assistant', label: 'Assistant' },
 ];
 
 export default function App() {
@@ -55,6 +58,7 @@ export default function App() {
           <Route path="/inventory/:id" element={<ArticleDetail />} />
           <Route path="/sale" element={<NewSale />} />
           <Route path="/invoices" element={<Invoices />} />
+          <Route path="/invoices/print" element={<InvoicesPrint />} />
           <Route path="/invoices/:id" element={<InvoiceView />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/new" element={<NewOrder />} />
@@ -62,6 +66,7 @@ export default function App() {
           <Route path="/orders/:id/complete" element={<CompleteOrder />} />
           <Route path="/customers" element={<Customers />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/assistant" element={<Assistant />} />
         </Routes>
       </main>
     </div>
